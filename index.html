@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Bolt &amp; Sprout is a calm, accessible helper-robot puzzle garden. No timers, no enemies, play at your own pace."
+    />
+    <title>Bolt &amp; Sprout</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4783a'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23fff6e8'/%3E%3Cpath d='M32 40c0-10-8-12-12-8 6 1 9 5 12 8 3-3 6-7 12-8-4-4-12-2-12 8z' fill='%232f7d4a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#board">Skip to the puzzle board</a>
+
+    <header class="site-header">
+      <div class="brand">
+        <p class="eyebrow">A calm helper-robot garden</p>
+        <h1>Bolt &amp; Sprout</h1>
+        <p class="lede">
+          Guide Bolt across the garden, pick up power cells, and wake sleeping
+          garden bots so they can sprout. Play at your own pace.
+        </p>
+      </div>
+    </header>
+
+    <form class="a11y-bar" aria-label="Accessibility and pace settings">
+      <label>
+        Pace
+        <select id="pace-mode" name="pace">
+          <option value="calm">Calm</option>
+          <option value="standard">Standard</option>
+          <option value="challenge">Challenge</option>
+        </select>
+      </label>
+      <label>
+        Theme
+        <select id="theme-mode" name="theme">
+          <option value="default">Default garden</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast</option>
+        </select>
+      </label>
+      <label class="check">
+        <input id="toggle-motion" type="checkbox" />
+        Reduced motion
+      </label>
+      <label class="check">
+        <input id="toggle-mute" type="checkbox" />
+        Mute chimes
+      </label>
+      <label class="check">
+        <input id="toggle-scan" type="checkbox" />
+        One-button scan
+      </label>
+      <label>
+        Scan speed
+        <select id="scan-speed" name="scan-speed">
+          <option value="slow">Slow</option>
+          <option value="medium" selected>Medium</option>
+          <option value="fast">Fast</option>
+        </select>
+      </label>
+    </form>
+
+    <p id="scan-banner" class="scan-banner" hidden>
+      Scan mode is on. Press Space, Enter, or tap to choose the highlighted action.
+    </p>
+
+    <main class="layout">
+      <nav id="level-nav" class="panel level-nav" aria-labelledby="levels-heading">
+        <h2 id="levels-heading">Gardens</h2>
+        <section aria-labelledby="calm-heading">
+          <h3 id="calm-heading">Calm</h3>
+          <ul id="list-calm" class="level-list"></ul>
+        </section>
+        <section aria-labelledby="standard-heading">
+          <h3 id="standard-heading">Standard</h3>
+          <ul id="list-standard" class="level-list"></ul>
+        </section>
+        <section aria-labelledby="challenge-heading">
+          <h3 id="challenge-heading">Challenge</h3>
+          <ul id="list-challenge" class="level-list"></ul>
+        </section>
+      </nav>
+
+      <section class="panel play-panel" aria-labelledby="level-name">
+        <div class="level-head">
+          <h2 id="level-name">First Light</h2>
+          <p id="level-blurb" class="level-blurb"></p>
+        </div>
+
+        <dl class="hud">
+          <div>
+            <dt>Moves</dt>
+            <dd id="move-count">0</dd>
+          </div>
+          <div>
+            <dt>Bolt</dt>
+            <dd id="carry-state">Hands free</dd>
+          </div>
+          <div>
+            <dt>Garden</dt>
+            <dd id="bot-state">0 of 1 garden bots awake</dd>
+          </div>
+          <div id="par-wrap" hidden>
+            <dt>Par</dt>
+            <dd id="par-value">0</dd>
+          </div>
+          <div id="best-wrap" hidden>
+            <dt>Best</dt>
+            <dd id="best-value"></dd>
+          </div>
+        </dl>
+
+        <p id="status-line" class="status-line">Welcome to the garden.</p>
+        <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+        <div
+          id="board"
+          class="board"
+          role="group"
+          tabindex="-1"
+          aria-label="Puzzle board"
+        ></div>
+
+        <div class="controls" aria-label="Robot controls">
+          <div class="pad" role="group" aria-label="Move Bolt">
+            <button type="button" id="pad-up" class="pad-btn pad-up">Up</button>
+            <button type="button" id="pad-left" class="pad-btn pad-left">Left</button>
+            <button type="button" id="pad-down" class="pad-btn pad-down">Down</button>
+            <button type="button" id="pad-right" class="pad-btn pad-right">Right</button>
+          </div>
+          <div class="action-row">
+            <button type="button" id="btn-undo" class="action-btn">Undo</button>
+            <button type="button" id="btn-hint" class="action-btn">Hint</button>
+            <button type="button" id="btn-reset" class="action-btn">Reset</button>
+            <button type="button" id="btn-next" class="action-btn next-btn" hidden>
+              Next garden
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel help-panel" aria-labelledby="help-heading">
+        <h2 id="help-heading">How to play</h2>
+        <ol class="help-steps">
+          <li>Move Bolt with the arrow keys, WASD, the big pad, or by tapping a floor tile.</li>
+          <li>Walk onto a power cell to pick it up. Bolt carries one cell at a time.</li>
+          <li>Walk onto a sleeping garden bot while carrying a cell to wake it.</li>
+          <li>Wake every garden bot to finish the garden. Undo, hint, and reset are always nearby.</li>
+        </ol>
+
+        <h3>Controls</h3>
+        <ul class="help-list">
+          <li><kbd>Arrow keys</kbd> or <kbd>WASD</kbd> move</li>
+          <li><kbd>Z</kbd> or <kbd>U</kbd> undo</li>
+          <li><kbd>H</kbd> hint</li>
+          <li><kbd>R</kbd> reset</li>
+          <li><kbd>Tab</kbd> moves through every control</li>
+          <li>In scan mode, <kbd>Space</kbd> or <kbd>Enter</kbd> chooses the highlighted action</li>
+        </ul>
+
+        <h3>Garden key</h3>
+        <ul class="legend">
+          <li><span class="swatch swatch-robot" aria-hidden="true"></span> Bolt, the solar helper</li>
+          <li><span class="swatch swatch-cell" aria-hidden="true"></span> Power cell</li>
+          <li><span class="swatch swatch-sleep" aria-hidden="true"></span> Sleeping garden bot</li>
+          <li><span class="swatch swatch-awake" aria-hidden="true"></span> Awakened garden bot</li>
+          <li><span class="swatch swatch-wall" aria-hidden="true"></span> Hedge wall</li>
+          <li><span class="swatch swatch-conveyor" aria-hidden="true"></span> Conveyor belt</li>
+          <li><span class="swatch swatch-switch" aria-hidden="true"></span> Floor switch</li>
+          <li><span class="swatch swatch-gate" aria-hidden="true"></span> Matching gate</li>
+        </ul>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>Bolt &amp; Sprout is a quiet puzzle garden. No timers, no enemies, no rush.</p>
+    </footer>
+
+    <script src="levels.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
